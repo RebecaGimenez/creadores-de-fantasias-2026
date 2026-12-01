@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { supabase } from "@/integrations/supabase/client";
 import { MaterialsView } from "@/components/MaterialsView";
 import { TeamView } from "@/components/TeamView";
+import { ReportsView } from "@/components/ReportsView";
 const logo = { url: "/logo.png" };
 
 export const Route = createFileRoute("/_authenticated/app")({
@@ -104,7 +105,7 @@ async function migrateFromThisDevice(
 }
 
 function InventoryApp() {
-  const [view, setView] = useState<"home" | "stock" | "ventas" | "materiales" | "equipo">("home");
+  const [view, setView] = useState<"home" | "stock" | "ventas" | "materiales" | "equipo" | "informes">("home");
   const [products, setProducts] = useState<Product[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -241,6 +242,12 @@ function InventoryApp() {
                 onClick={() => setView("ventas")}
               />
               <Folder
+                title="Informes y planilla"
+                icon="📊"
+                sub="Todo lo vendido y PDF"
+                onClick={() => setView("informes")}
+              />
+              <Folder
                 title="Materiales"
                 icon="🧵"
                 sub="Insumos para fabricar"
@@ -265,6 +272,7 @@ function InventoryApp() {
         {status === "ready" && view === "ventas" && (
           <SalesView products={products} sales={sales} reload={load} />
         )}
+        {status === "ready" && view === "informes" && <ReportsView products={products} sales={sales} />}
         {status === "ready" && view === "materiales" && <MaterialsView />}
         {status === "ready" && view === "equipo" && <TeamView />}
       </main>
